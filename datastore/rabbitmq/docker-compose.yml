@@ -119,6 +119,8 @@ x-dokku:
     destroy:
       exec: ["rabbitmqctl", "-q", "delete_vhost", "{{ .Args.database }}"]
 
+  # a new password is written to rabbitmqctl's stdin, which it reads one from
+  # when it is given none, so that it never shows in the process list
   users:
     default: "{{ .ServiceName }}"
     secret: password
@@ -129,7 +131,7 @@ x-dokku:
         - -c
         - |
           set -e
-          rabbitmqctl -q add_user "$1" "$NEW_PASSWORD"
+          printf '%s' "$NEW_PASSWORD" | rabbitmqctl -q add_user "$1"
           for vhost in $2; do
             rabbitmqctl -q set_permissions -p "$vhost" "$1" ".*" ".*" ".*"
           done
@@ -146,7 +148,7 @@ x-dokku:
       exec:
         - sh
         - -c
-        - rabbitmqctl -q change_password "$1" "$NEW_PASSWORD"
+        - printf '%s' "$NEW_PASSWORD" | rabbitmqctl -q change_password "$1"
         - dokku-rabbitmq-change-password
         - "{{ .Args.user }}"
       env:
@@ -165,7 +167,7 @@ x-dokku:
         exec:
           - sh
           - -c
-          - rabbitmqctl -q change_password "$1" "$NEW_PASSWORD"
+          - printf '%s' "$NEW_PASSWORD" | rabbitmqctl -q change_password "$1"
           - dokku-rabbitmq-change-password
           - "{{ .ServiceName }}"
         env:
