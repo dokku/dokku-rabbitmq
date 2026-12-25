@@ -1,1 +1,1 @@
-FROM rabbitmq:4.4.1-management
+FROM rabbitmq:4.4.2-management

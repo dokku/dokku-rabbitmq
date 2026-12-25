@@ -1,6 +1,6 @@
 # dokku rabbitmq [![Build Status](https://img.shields.io/github/actions/workflow/status/dokku/dokku-rabbitmq/ci.yml?branch=master&style=flat-square "Build Status")](https://github.com/dokku/dokku-rabbitmq/actions/workflows/ci.yml?query=branch%3Amaster) [![IRC Network](https://img.shields.io/badge/irc-libera-blue.svg?style=flat-square "IRC Libera")](https://webchat.libera.chat/?channels=dokku)
 
-Official rabbitmq plugin for dokku. Currently defaults to installing [rabbitmq 4.4.1-management](https://hub.docker.com/_/rabbitmq/).
+Official rabbitmq plugin for dokku. Currently defaults to installing [rabbitmq 4.4.2-management](https://hub.docker.com/_/rabbitmq/).
 
 ## Requirements
 
@@ -100,7 +100,7 @@ dokku rabbitmq:create lollipop
 You can also specify the image and image version to use for the service. It *must* be compatible with the rabbitmq image.
 
 ```shell
-dokku rabbitmq:create lollipop --image "rabbitmq" --image-version "4.4.1-management"
+dokku rabbitmq:create lollipop --image "rabbitmq" --image-version "4.4.2-management"
 ```
 
 An image other than rabbitmq has no version to fall back on, because the version this plugin pins belongs to rabbitmq, so name one alongside it.
