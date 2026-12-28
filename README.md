@@ -1202,7 +1202,7 @@ dokku rabbitmq:reset lollipop --database paintshop
 
 ### Databases and Users
 
-A service runs in a container of its own. Several apps can share one service, and the memory its container uses, by each being linked to a database or user of its own within it, made with the following commands. Every user made in a service can use every database in it.
+A service can hold databases and users beside its own, made with the following commands. Every user made in a service can use every database in it. See [sharing a single container](#sharing-a-single-container-between-several-apps) for how to use them to run more than one app on a service.
 
 ### create a database in the RabbitMQ service
 
@@ -1353,6 +1353,35 @@ Save it to verify the server from a client off the host:
 ```shell
 dokku rabbitmq:certificate lollipop > server.crt
 ```
+
+### Sharing a single container between several apps
+
+Each service is a single container. Rather than running a container for every app, several apps can be linked to one service, each with a database and user of its own:
+
+```shell
+# playground, with a database and user of its own
+dokku rabbitmq:create-database lollipop paintshop
+dokku rabbitmq:create-user lollipop painter
+dokku rabbitmq:link lollipop playground --database paintshop --user painter
+
+# workshop, with a database and user of its own
+dokku rabbitmq:create-database lollipop gallery
+dokku rabbitmq:create-user lollipop curator
+dokku rabbitmq:link lollipop workshop --database gallery --user curator
+```
+
+Each app is then given a url of its own:
+
+```
+# playground
+RABBITMQ_URL=amqp://painter:SOME_PASSWORD@dokku-rabbitmq-lollipop:5672/paintshop
+# workshop
+RABBITMQ_URL=amqp://curator:SOME_PASSWORD@dokku-rabbitmq-lollipop:5672/gallery
+```
+
+This keeps apps out of each other's way, but does not secure them from each other, since every user can use every database in the service.
+
+The apps also share the container itself: its version, its memory, and every `rabbitmq:stop`, `rabbitmq:restart` and `rabbitmq:upgrade`. Pass `--database` to `rabbitmq:reset` to empty the database of one app.
 
 ### Service properties
 
